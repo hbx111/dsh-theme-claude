@@ -1,0 +1,14 @@
+# dsh-theme-claude bundle patch
+# Overrides in profile cordis.patch.yml replace the whole `config` object,
+# so keep all 7 fields explicitly listed when customizing in a profile patch.
+- insert:
+    - id: dsh-theme-claude
+      name: 'dsh-theme-claude'
+      config:
+        enabled: true
+        editorialSerif: true
+        terracottaAccent: true
+        liquidGlass: true
+        mobilePortraitPolish: true
+        bootFlashGuard: true
+        motion: true

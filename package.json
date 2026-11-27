@@ -1,0 +1,74 @@
+{
+  "name": "dsh-theme-claude",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Claude warm editorial & iOS 26 liquid glass theme plugin for DeepSeek Harness (supports latest DSH alpha & release builds, plus portrait mobile UI).",
+  "license": "MIT",
+  "author": "hbx111",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hbx111/dsh-theme-claude.git"
+  },
+  "homepage": "https://github.com/hbx111/dsh-theme-claude#readme",
+  "bugs": {
+    "url": "https://github.com/hbx111/dsh-theme-claude/issues"
+  },
+  "icon": "icon.svg",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "icon.svg",
+    "locale/*.json",
+    "src/*.js",
+    "scripts/*.mjs",
+    "preview/*.html",
+    "README.md"
+  ],
+  "keywords": [
+    "dsh-plugin",
+    "dsh-theme",
+    "deepseek-harness",
+    "claude",
+    "theme",
+    "mobile",
+    "portrait",
+    "liquid-glass"
+  ],
+  "engines": {
+    "dsh": ">=0.2.0-rc.1 <1.0.0",
+    "node": ">=18"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": ">=4.0.0 <5.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@deepseek-ai/cordis": {
+      "optional": true
+    }
+  },
+  "dsh": {
+    "manifestVersion": 1,
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-theme"
+      ],
+      "immediately": true
+    }
+  },
+  "scripts": {
+    "build": "node scripts/build-client.mjs",
+    "test": "node --test test/theme.test.mjs"
+  }
+}
