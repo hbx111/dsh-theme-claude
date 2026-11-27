@@ -1,5 +1,5 @@
 /**
- * Browser client entry for dsh-theme-claude.
+ * Browser client entry for dsh-theme-claude v2.0.
  *
  * Bundled by scripts/build-client.mjs into client.js using DSH's
  * window.__ModuleLoader__.load({ id: "dsh-theme-claude", factory }) contract.
@@ -13,6 +13,8 @@ const STYLE_ATTR = 'dsh-theme-claude'
 const META_NAME = 'dsh-theme-claude-config'
 const ATTR_ON = 'data-dsh-claude'
 const ATTR_SERIF = 'data-dsh-claude-serif'
+const ATTR_PROSE = 'data-dsh-claude-prose'
+const ATTR_LAYOUT = 'data-dsh-claude-layout'
 const ATTR_GLASS = 'data-dsh-claude-glass'
 const ATTR_MOBILE = 'data-dsh-claude-mobile'
 const ATTR_MOTION = 'data-dsh-claude-motion'
@@ -79,6 +81,8 @@ export function apply(ctx, runtimeConfig = {}) {
   const applyThemeLayer = () => {
     setToggleAttr(root, ATTR_ON, activeConfig.enabled)
     setToggleAttr(root, ATTR_SERIF, activeConfig.editorialSerif)
+    setToggleAttr(root, ATTR_PROSE, activeConfig.claudeSerifProse)
+    setToggleAttr(root, ATTR_LAYOUT, activeConfig.claudeLayout)
     setToggleAttr(root, ATTR_GLASS, activeConfig.liquidGlass)
     setToggleAttr(root, ATTR_MOBILE, activeConfig.mobilePortraitPolish)
     setToggleAttr(root, ATTR_MOTION, activeConfig.motion)
@@ -163,7 +167,7 @@ export function apply(ctx, runtimeConfig = {}) {
   }
 
   const api = {
-    version: '1.0.0',
+    version: '2.0.0',
     getConfig: () => ({ ...activeConfig }),
     setOptions: (patch) => {
       activeConfig = normalizeConfig({ ...activeConfig, ...(patch || {}) })
@@ -192,6 +196,8 @@ export function apply(ctx, runtimeConfig = {}) {
     styleEl.remove()
     root.removeAttribute(ATTR_ON)
     root.removeAttribute(ATTR_SERIF)
+    root.removeAttribute(ATTR_PROSE)
+    root.removeAttribute(ATTR_LAYOUT)
     root.removeAttribute(ATTR_GLASS)
     root.removeAttribute(ATTR_MOBILE)
     root.removeAttribute(ATTR_MOTION)

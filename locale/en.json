@@ -1,15 +1,17 @@
 {
   "meta": {
-    "title": "Claude Warm Editorial Theme",
-    "description": "Brings the Anthropic Claude warm parchment / espresso charcoal aesthetic and iOS 26 liquid glass chrome to DeepSeek Harness. Includes synchronized Light & Dark palettes, editorial serif hierarchy, restrained terracotta accents, polished artifact cards, and dedicated portrait mobile adaptation for both dsh-mobile and stock narrow drawer mode. Compatible with both DSH release (0.2.x / rc) and latest alpha (0.2.3-alpha.x).",
+    "title": "Claude Editorial & Liquid Glass Theme",
+    "description": "Complete Claude Desktop & iOS 26 structural redesign for DeepSeek Harness: synchronized Light & Dark warm palettes, Anthropic Serif prose & headings, left-aligned user prompt cards, rounded-square terracotta send button, segmented pill navigation, parchment thinking accordions, Claude Spark marks, and full portrait mobile overhaul for both dsh-mobile and stock narrow drawers. Compatible with both DSH release (0.2.x / rc) and latest alpha (0.2.3-alpha.x).",
     "detail": "README.md"
   },
   "config": {
     "enabled": "Enable the Claude theme plugin",
-    "editorialSerif": "Use warm editorial serif typography for conversation hero headlines, Markdown H1/H2, and main page titles",
+    "editorialSerif": "Use Anthropic Serif typography for hero headlines, sidebar brand, Markdown H1/H2, and main page titles",
+    "claudeSerifProse": "Render assistant replies in Claude's signature editorial serif prose with generous reading line height",
+    "claudeLayout": "Enable full structural Claude layout redesign (left-aligned prompt cards, segmented pill tabs, rounded-square send button, thinking cards, and Claude Spark marks)",
     "terracottaAccent": "Use Claude signature terracotta (#D97757 / #E28566) for high-signal brand accents; disable for monochrome warm ink",
-    "liquidGlass": "Enable iOS 26 translucent liquid glass chrome on menus and floating capsules",
-    "mobilePortraitPolish": "Enable portrait mobile UI polish for dsh-mobile and stock <768px drawer layouts",
+    "liquidGlass": "Enable iOS 26 translucent liquid glass chrome on headers, menus, and floating capsules",
+    "mobilePortraitPolish": "Enable portrait mobile UI overhaul for dsh-mobile and stock <768px drawer layouts",
     "bootFlashGuard": "Inject minimal pre-paint canvas background to prevent cold white/black flash on reload",
     "motion": "Enable tactile spring curve transitions and press feedback (respects prefers-reduced-motion)"
   }

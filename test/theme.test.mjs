@@ -6,7 +6,7 @@ import vm from 'node:vm'
 import { fileURLToPath } from 'node:url'
 
 import { apply as applyHost, name as hostName } from '../index.js'
-import { buildClaudeTokens, DEFAULT_CONFIG, normalizeConfig } from '../src/tokens.js'
+import { buildClaudeTokens, DEFAULT_CONFIG } from '../src/tokens.js'
 import { buildClaudeStylesheet } from '../src/styles.js'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -54,6 +54,7 @@ test('DSH compatibility gate: satisfies latest release (0.2.2-rc.5) and alpha (0
 test('Manifest, bundle patch, locales, and icon integrity', () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(rootDir, 'package.json'), 'utf8'))
   assert.equal(pkg.name, 'dsh-theme-claude')
+  assert.equal(pkg.version, '2.0.0')
   assert.equal(pkg.exports['.'], './index.js')
   assert.equal(pkg.exports['./client'], './client.js')
   assert.equal(pkg.dsh.bundle.patch, './cordis.patch.yml')
@@ -71,6 +72,8 @@ test('Manifest, bundle patch, locales, and icon integrity', () => {
   const en = JSON.parse(fs.readFileSync(path.join(rootDir, 'locale/en.json'), 'utf8'))
   assert.ok(zh.meta.title && zh.meta.description)
   assert.ok(en.meta.title && en.meta.description)
+  assert.ok(zh.config.claudeLayout && zh.config.claudeSerifProse)
+  assert.ok(en.config.claudeLayout && en.config.claudeSerifProse)
 
   const clientCode = fs.readFileSync(path.join(rootDir, 'client.js'), 'utf8')
   assert.ok(clientCode.includes('window.__ModuleLoader__.load('))
@@ -113,10 +116,11 @@ test('Host plugin index-inject contract and Volatile config unwrapping', () => {
     },
   }
 
-  // Volatile wrapper simulation
   applyHost(mockCtx, {
     enabled: { get: () => true },
     editorialSerif: { get: () => false },
+    claudeLayout: { get: () => true },
+    claudeSerifProse: { get: () => false },
     bootFlashGuard: { get: () => true },
   })
   const injectFn = handlers.get('webserver/index-inject')
@@ -128,12 +132,11 @@ test('Host plugin index-inject contract and Volatile config unwrapping', () => {
   assert.equal(table[0].kind, 'html')
   assert.equal(table[0].placement, 'head')
   assert.ok(table[0].html.includes('dsh-theme-claude-config'))
-  assert.ok(table[0].html.includes('editorialSerif'))
+  assert.ok(table[0].html.includes('claudeLayout'))
   assert.equal(table[1].kind, 'style')
   assert.ok(table[1].text.includes('--dsh-boot-bg:#FAF9F5'))
   assert.ok(table[1].text.includes('#191918'))
 
-  // Disabled host plugin registers nothing
   const disabledHandlers = new Map()
   applyHost({ on: (ev, fn) => disabledHandlers.set(ev, fn) }, { enabled: false })
   assert.equal(disabledHandlers.size, 0)
@@ -168,7 +171,7 @@ function createMockDom() {
   const documentElement = makeEl('html')
   const metaEl = makeEl('meta')
   metaEl.setAttribute('name', 'dsh-theme-claude-config')
-  metaEl.setAttribute('content', JSON.stringify({ editorialSerif: true, terracottaAccent: true }).replace(/"/g, '&quot;'))
+  metaEl.setAttribute('content', JSON.stringify({ editorialSerif: true, claudeLayout: true, claudeSerifProse: true }).replace(/"/g, '&quot;'))
   head.append(metaEl)
 
   return {
@@ -183,14 +186,10 @@ function createMockDom() {
       }
       return []
     },
-    _appendHead(node) {
-      node.parent = head
-      head.children.push(node)
-    },
   }
 }
 
-test('Client bundle ModuleLoader, ThemeRuntime integration, fallback, and full disposal', () => {
+test('Client bundle ModuleLoader, ThemeRuntime integration, live toggles, and full disposal', () => {
   const clientCode = fs.readFileSync(path.join(rootDir, 'client.js'), 'utf8')
   const dom = createMockDom()
   dom.head.append = (node) => {
@@ -216,6 +215,7 @@ test('Client bundle ModuleLoader, ThemeRuntime integration, fallback, and full d
     JSON,
     String,
     Symbol,
+    encodeURIComponent,
   }
   vm.runInNewContext(clientCode, sandbox)
   assert.ok(loadedModule && loadedModule.id === 'dsh-theme-claude')
@@ -260,28 +260,36 @@ test('Client bundle ModuleLoader, ThemeRuntime integration, fallback, and full d
   exported.apply(ctx)
 
   assert.equal(dom.documentElement.getAttribute('data-dsh-claude'), 'on')
+  assert.equal(dom.documentElement.getAttribute('data-dsh-claude-layout'), 'on')
+  assert.equal(dom.documentElement.getAttribute('data-dsh-claude-prose'), 'on')
   assert.equal(dom.documentElement.getAttribute('data-dsh-claude-has-runtime'), 'on')
   assert.equal(dom.documentElement.getAttribute('data-dsh-claude-scheme'), 'light')
   assert.equal(overrideCallCount, 1)
   assert.ok(dom.head.children.some(c => c.dataset?.plugin === 'dsh-theme-claude'))
-  assert.ok(windowObj.__DSH_CLAUDE_THEME__)
+  assert.equal(windowObj.__DSH_CLAUDE_THEME__.version, '2.0.0')
 
-  // Simulate theme/change -> dark
   activeScheme = 'dark'
   for (const listener of themeListeners) listener({ active: { colorScheme: 'dark' } })
   assert.equal(dom.documentElement.getAttribute('data-dsh-claude-scheme'), 'dark')
 
-  // Live option toggle
-  const updated = windowObj.__DSH_CLAUDE_THEME__.setOptions({ terracottaAccent: false, editorialSerif: false })
+  const updated = windowObj.__DSH_CLAUDE_THEME__.setOptions({
+    terracottaAccent: false,
+    editorialSerif: false,
+    claudeLayout: false,
+    claudeSerifProse: false,
+  })
   assert.equal(updated.terracottaAccent, false)
   assert.equal(dom.documentElement.hasAttribute('data-dsh-claude-serif'), false)
+  assert.equal(dom.documentElement.hasAttribute('data-dsh-claude-layout'), false)
+  assert.equal(dom.documentElement.hasAttribute('data-dsh-claude-prose'), false)
   assert.equal(overrideCallCount, 2)
   assert.equal(overrideDisposed, 1)
 
-  // Full disposal clears everything
   for (const dispose of disposers) dispose()
   assert.equal(overrideDisposed, 2)
   assert.equal(dom.documentElement.hasAttribute('data-dsh-claude'), false)
+  assert.equal(dom.documentElement.hasAttribute('data-dsh-claude-layout'), false)
+  assert.equal(dom.documentElement.hasAttribute('data-dsh-claude-prose'), false)
   assert.equal(dom.documentElement.hasAttribute('data-dsh-claude-scheme'), false)
   assert.equal(dom.head.children.some(c => c.dataset?.plugin === 'dsh-theme-claude'), false)
   assert.equal(windowObj.__DSH_CLAUDE_THEME__, undefined)
@@ -322,7 +330,6 @@ test('Real Cordis 4 activation: reaches ACTIVE without theme service and hooks w
     const exported = loadedModule.factory(() => ({}))
     assert.equal(exported.inject, undefined)
 
-    // Case A: real Cordis 4 context WITHOUT theme service (must NOT wait for activation)
     const rootWithoutTheme = new Context()
     const fiberA = rootWithoutTheme.plugin(exported)
     await fiberA.await()
@@ -332,7 +339,6 @@ test('Real Cordis 4 activation: reaches ACTIVE without theme service and hooks w
     await fiberA.dispose()
     assert.equal(dom.documentElement.hasAttribute('data-dsh-claude'), false)
 
-    // Case B: real Cordis 4 context WITH theme service provided asynchronously
     const rootWithTheme = new Context()
     let overrideCalls = 0
     let overrideDisposed = 0
@@ -368,15 +374,26 @@ test('Real Cordis 4 activation: reaches ACTIVE without theme service and hooks w
   }
 })
 
-test('Portrait mobile CSS contract: preserves dshm-shell grid and avoids <16px input override', () => {
+test('Structural Claude Desktop & iOS 26 Portrait Mobile CSS contract', () => {
   const css = buildClaudeStylesheet(DEFAULT_CONFIG)
 
-  // Must NEVER break .dshm-shell or .frame grid geometry (maid-atelier failure mode)
+  // Must NEVER break .dshm-shell or .frame grid geometry
   assert.doesNotMatch(css, /\.dshm-shell[^{]*\{[^}]*(display\s*:|grid-template|height\s*:)/)
   assert.doesNotMatch(css, /\.frame[^{]*\{[^}]*(display\s*:|grid-template|height\s*:)/)
 
-  // Must include both dsh-mobile & stock narrow drawer selectors
-  for (const selector of [
+  // Must include v2.0 structural Claude selectors & portrait mobile rules
+  for (const snippet of [
+    'Anthropic Serif Web',
+    'Anthropic Mono Web',
+    '[data-slot="conversation.hero.brand.mark"]',
+    '[data-slot="sidebar.brand.mark"]',
+    '[data-chat-group-part="response"]',
+    '[data-message-bubble]',
+    'align-items: flex-start !important',
+    '[data-conversation-tabs] [role="tab"][aria-selected="true"]',
+    '[data-variant="think"]',
+    'button[aria-busy]',
+    'border-radius: 10px !important',
     '.dshm-drawer',
     '.dshm-details',
     '.dshm-panelNav',
@@ -387,9 +404,10 @@ test('Portrait mobile CSS contract: preserves dshm-shell grid and avoids <16px i
     '@media (max-width: 767px)',
     '@media (max-width: 480px)',
     '@media (pointer: coarse)',
+    '[data-question-key] > section::before',
     'prefers-reduced-motion',
     'max(16px',
   ]) {
-    assert.ok(css.includes(selector), `Expected CSS to include ${selector}`)
+    assert.ok(css.includes(snippet), `Expected CSS to include ${snippet}`)
   }
 })

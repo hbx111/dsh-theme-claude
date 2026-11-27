@@ -12,6 +12,8 @@
 export const DEFAULT_CONFIG = Object.freeze({
   enabled: true,
   editorialSerif: true,
+  claudeSerifProse: true,
+  claudeLayout: true,
   terracottaAccent: true,
   liquidGlass: true,
   mobilePortraitPolish: true,
@@ -40,6 +42,8 @@ export function normalizeConfig(raw) {
   return {
     enabled: unwrapBoolean(input.enabled, DEFAULT_CONFIG.enabled),
     editorialSerif: unwrapBoolean(input.editorialSerif, DEFAULT_CONFIG.editorialSerif),
+    claudeSerifProse: unwrapBoolean(input.claudeSerifProse, DEFAULT_CONFIG.claudeSerifProse),
+    claudeLayout: unwrapBoolean(input.claudeLayout, DEFAULT_CONFIG.claudeLayout),
     terracottaAccent: unwrapBoolean(input.terracottaAccent, DEFAULT_CONFIG.terracottaAccent),
     liquidGlass: unwrapBoolean(input.liquidGlass, DEFAULT_CONFIG.liquidGlass),
     mobilePortraitPolish: unwrapBoolean(input.mobilePortraitPolish, DEFAULT_CONFIG.mobilePortraitPolish),

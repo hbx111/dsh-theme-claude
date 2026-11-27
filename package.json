@@ -1,6 +1,6 @@
 {
   "name": "dsh-theme-claude",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "type": "module",
   "description": "Claude warm editorial & iOS 26 liquid glass theme plugin for DeepSeek Harness (supports latest DSH alpha & release builds, plus portrait mobile UI).",
   "license": "MIT",
