@@ -52,9 +52,6 @@ function inferDomScheme() {
 }
 
 export const name = PLUGIN_ID
-export const inject = {
-  optional: ['theme'],
-}
 
 /**
  * Apply the Claude theme plugin in the browser Cordis tree.

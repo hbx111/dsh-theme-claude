@@ -40,7 +40,6 @@ window.__ModuleLoader__.load({
     ${entrySrc.replace(/\n/g, '\n    ')}
 
     exports.name = name;
-    exports.inject = inject;
     exports.apply = apply;
     exports.DEFAULT_CONFIG = DEFAULT_CONFIG;
     exports.normalizeConfig = normalizeConfig;

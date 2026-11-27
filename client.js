@@ -788,9 +788,6 @@ window.__ModuleLoader__.load({
     }
     
     const name = PLUGIN_ID
-    const inject = {
-      optional: ['theme'],
-    }
     
     /**
      * Apply the Claude theme plugin in the browser Cordis tree.
@@ -947,7 +944,6 @@ window.__ModuleLoader__.load({
     }
 
     exports.name = name;
-    exports.inject = inject;
     exports.apply = apply;
     exports.DEFAULT_CONFIG = DEFAULT_CONFIG;
     exports.normalizeConfig = normalizeConfig;

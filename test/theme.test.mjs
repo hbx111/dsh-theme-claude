@@ -222,6 +222,7 @@ test('Client bundle ModuleLoader, ThemeRuntime integration, fallback, and full d
 
   const exported = loadedModule.factory(() => ({}))
   assert.equal(typeof exported.apply, 'function')
+  assert.equal(exported.inject, undefined, 'Must not export Cordis 3 { optional } inject map')
 
   const disposers = []
   let activeScheme = 'light'
@@ -284,6 +285,87 @@ test('Client bundle ModuleLoader, ThemeRuntime integration, fallback, and full d
   assert.equal(dom.documentElement.hasAttribute('data-dsh-claude-scheme'), false)
   assert.equal(dom.head.children.some(c => c.dataset?.plugin === 'dsh-theme-claude'), false)
   assert.equal(windowObj.__DSH_CLAUDE_THEME__, undefined)
+})
+
+test('Real Cordis 4 activation: reaches ACTIVE without theme service and hooks when theme arrives', async () => {
+  const cordisPath = '/home/he/.local/lib/node_modules/@deepseek-ai/dsh/node_modules/@deepseek-ai/cordis/lib/index.js'
+  if (!fs.existsSync(cordisPath)) return
+
+  const { Context } = await import(cordisPath)
+  const FIBER_ACTIVE = 2
+  const clientCode = fs.readFileSync(path.join(rootDir, 'client.js'), 'utf8')
+  const dom = createMockDom()
+  dom.head.append = (node) => {
+    node.parent = dom.head
+    dom.head.children.push(node)
+  }
+
+  let loadedModule = null
+  const windowObj = {
+    __ModuleLoader__: {
+      load(entry) { loadedModule = entry },
+    },
+  }
+
+  const prevWindow = globalThis.window
+  const prevDocument = globalThis.document
+  const prevObserver = globalThis.MutationObserver
+  globalThis.window = windowObj
+  globalThis.document = dom
+  globalThis.MutationObserver = class {
+    observe() {}
+    disconnect() {}
+  }
+
+  try {
+    vm.runInThisContext(clientCode)
+    const exported = loadedModule.factory(() => ({}))
+    assert.equal(exported.inject, undefined)
+
+    // Case A: real Cordis 4 context WITHOUT theme service (must NOT wait for activation)
+    const rootWithoutTheme = new Context()
+    const fiberA = rootWithoutTheme.plugin(exported)
+    await fiberA.await()
+    assert.equal(fiberA.state, FIBER_ACTIVE)
+    assert.equal(dom.documentElement.getAttribute('data-dsh-claude'), 'on')
+    assert.equal(dom.documentElement.hasAttribute('data-dsh-claude-has-runtime'), false)
+    await fiberA.dispose()
+    assert.equal(dom.documentElement.hasAttribute('data-dsh-claude'), false)
+
+    // Case B: real Cordis 4 context WITH theme service provided asynchronously
+    const rootWithTheme = new Context()
+    let overrideCalls = 0
+    let overrideDisposed = 0
+    const fiberB = rootWithTheme.plugin(exported)
+    await fiberB.await()
+    assert.equal(fiberB.state, FIBER_ACTIVE)
+
+    const themeProvider = rootWithTheme.plugin((ctx) => {
+      ctx.provide('theme', {
+        getTheme: () => ({ active: { colorScheme: 'dark' } }),
+        overrideTokens(source, tokens) {
+          assert.equal(source, 'dsh-theme-claude')
+          assert.ok(tokens['--dsw-alias-bg-base'])
+          overrideCalls += 1
+          return () => { overrideDisposed += 1 }
+        },
+      })
+    })
+    await themeProvider.await()
+    await new Promise(resolve => setTimeout(resolve, 10))
+
+    assert.equal(overrideCalls, 1)
+    assert.equal(dom.documentElement.getAttribute('data-dsh-claude-has-runtime'), 'on')
+    assert.equal(dom.documentElement.getAttribute('data-dsh-claude-scheme'), 'dark')
+
+    await fiberB.dispose()
+    assert.equal(overrideDisposed, 1)
+    assert.equal(dom.documentElement.hasAttribute('data-dsh-claude'), false)
+  } finally {
+    globalThis.window = prevWindow
+    globalThis.document = prevDocument
+    globalThis.MutationObserver = prevObserver
+  }
 })
 
 test('Portrait mobile CSS contract: preserves dshm-shell grid and avoids <16px input override', () => {
