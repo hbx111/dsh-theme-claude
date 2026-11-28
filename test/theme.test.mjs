@@ -384,6 +384,9 @@ test('Absolutely + Claude Warm & Portrait Mobile CSS contract', () => {
   // Must preserve right-aligned user bubbles (never force flex-start left-alignment)
   assert.equal(css.includes('align-items: flex-start !important'), false)
 
+  // Must keep model selector (aria-haspopup="menu" aria-busy) untouched by circular send button rule
+  assert.doesNotMatch(css, /button\[aria-busy\](?!:not\(\[aria-haspopup\]\))/)
+
   // Must include v2.1 Absolutely + Claude Warm selectors, wax-seal composer & portrait mobile rules
   for (const snippet of [
     'Anthropic Serif Web',
@@ -397,7 +400,7 @@ test('Absolutely + Claude Warm & Portrait Mobile CSS contract', () => {
     '#6E4436',
     '[data-conversation-tabs] [role="tab"][aria-selected="true"]',
     '[data-variant="think"]',
-    'button[aria-busy]',
+    'button[aria-busy]:not([aria-haspopup])',
     'border-radius: 9999px !important',
     '.dshm-drawer',
     '.dshm-details',

@@ -430,9 +430,9 @@ html[data-dsh-claude="on"][data-dsh-claude-layout="on"] [data-phase="hero"] [dat
   border-radius: 18px !important;
 }
 
-/* Circular wax-seal terracotta Send / Stop CTA */
-html[data-dsh-claude="on"][data-dsh-claude-layout="on"] [data-composer-card] button[aria-busy],
-html[data-dsh-claude="on"][data-dsh-claude-layout="on"] [data-composer-card] button[aria-busy] + button {
+/* Circular wax-seal terracotta Send / Stop CTA (exclude menu/listbox triggers such as ModelSelect) */
+html[data-dsh-claude="on"][data-dsh-claude-layout="on"] [data-composer-card] button[aria-busy]:not([aria-haspopup]),
+html[data-dsh-claude="on"][data-dsh-claude-layout="on"] [data-composer-card] button:not([aria-haspopup]):has(+ button[aria-busy]:not([aria-haspopup])) {
   border-radius: 9999px !important;
   width: 32px;
   height: 32px;
@@ -443,13 +443,13 @@ html[data-dsh-claude="on"][data-dsh-claude-layout="on"] [data-composer-card] but
 }
 
 @media (hover: hover) {
-  html[data-dsh-claude="on"][data-dsh-claude-layout="on"] [data-composer-card] button[aria-busy]:hover:not(:disabled),
-  html[data-dsh-claude="on"][data-dsh-claude-layout="on"] [data-composer-card] button[aria-busy] + button:hover:not(:disabled) {
+  html[data-dsh-claude="on"][data-dsh-claude-layout="on"] [data-composer-card] button[aria-busy]:not([aria-haspopup]):hover:not(:disabled),
+  html[data-dsh-claude="on"][data-dsh-claude-layout="on"] [data-composer-card] button:not([aria-haspopup]):has(+ button[aria-busy]:not([aria-haspopup])):hover:not(:disabled) {
     background: var(--dsh-claude-send-hover) !important;
   }
 }
 
-html[data-dsh-claude="on"][data-dsh-claude-layout="on"] [data-composer-card] button[aria-busy]:disabled {
+html[data-dsh-claude="on"][data-dsh-claude-layout="on"] [data-composer-card] button[aria-busy]:not([aria-haspopup]):disabled {
   box-shadow: none !important;
 }
 
@@ -757,8 +757,8 @@ html[data-dsh-claude="on"][data-dsh-claude-mobile="on"] [data-sidebar-drawer] [d
     border-radius: 20px !important;
   }
 
-  html[data-dsh-claude="on"][data-dsh-claude-mobile="on"][data-dsh-claude-layout="on"] [data-composer-card] button[aria-busy],
-  html[data-dsh-claude="on"][data-dsh-claude-mobile="on"][data-dsh-claude-layout="on"] [data-composer-card] button[aria-busy] + button {
+  html[data-dsh-claude="on"][data-dsh-claude-mobile="on"][data-dsh-claude-layout="on"] [data-composer-card] button[aria-busy]:not([aria-haspopup]),
+  html[data-dsh-claude="on"][data-dsh-claude-mobile="on"][data-dsh-claude-layout="on"] [data-composer-card] button:not([aria-haspopup]):has(+ button[aria-busy]:not([aria-haspopup])) {
     border-radius: 9999px !important;
     width: 36px;
     height: 36px;
