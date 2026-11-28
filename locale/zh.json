@@ -1,14 +1,14 @@
 {
   "meta": {
-    "title": "Claude 暖纸墨韵主题",
-    "description": "将 DeepSeek Harness 界面重构为 Anthropic Claude Desktop + iOS 26 液态玻璃风格：包含浅色/深色暖调调色盘、Anthropic Serif 正文与标题排版、左对齐用户提示卡片、圆角方形赤陶发送键、分段胶囊标签栏、折叠思考羊皮纸卡片、Claude Spark 星芒标识，以及面向手机竖屏（兼容 dsh-mobile 与原生窄屏抽屉）的深度触控重构。支持 DSH 正式版（0.2.x / rc）与最新阿尔法版（0.2.3-alpha.x）。",
+    "title": "Claude 暖纸墨韵主题 (Absolutely & Claude Warm)",
+    "description": "按照 Antigravity「Absolutely + Claude Warm」观感打造的 DeepSeek Harness 主题插件：浅色高对比暖白纸（#FCFCFB / #F7F5F0）与深色暖岩炭黑（#242320 / #1B1A18）双调色盘、Anthropic Serif 正文排版、右对齐暖白描边用户气泡、经典 2px 陶土蜡封描边输入框与圆形陶土发送键、克制扁平侧栏与下划线标签栏，以及面向手机竖屏（兼容 dsh-mobile 与原生窄屏抽屉）的深度触控优化。支持 DSH 正式版（0.2.x / rc）与最新阿尔法版（0.2.3-alpha.x）。",
     "detail": "README.md"
   },
   "config": {
     "enabled": "是否启用 Claude 主题插件",
     "editorialSerif": "在对话欢迎页主标题、侧栏品牌名称、Markdown H1/H2 与页面标题启用 Anthropic Serif 衬线体",
-    "claudeSerifProse": "在 AI 助手正文回复中启用 Claude 标志性的衬线阅读体与宽松行高（代码块与思考卡片保持无衬线/等宽）",
-    "claudeLayout": "启用完整的 Claude 结构级界面重构（左对齐用户提示卡片、分段胶囊导航、圆角方形赤陶发送键、折叠思考卡片与星芒标识）",
+    "claudeSerifProse": "在 AI 助手正文回复与用户消息气泡中启用 Anthropic Serif 衬线排版与宽松行高（代码块与思考卡片保持无衬线/等宽）",
+    "claudeLayout": "启用完整的 Claude 结构与控件观感（右对齐暖白描边气泡、2px 陶土蜡封描边输入框、圆形陶土发送键、扁平侧栏与下划线标签栏、思考卡片与 Claude Spark 星芒标识）",
     "terracottaAccent": "使用 Claude 标志性赤陶色（#D97757 / #E28566）作为品牌焦点色；关闭则使用纯暖墨色",
     "liquidGlass": "在浮动菜单、顶栏与胶囊控件上启用 iOS 26 液态玻璃半透明磨砂层",
     "mobilePortraitPolish": "启用竖屏移动端深度重构（兼容 dsh-mobile 与原生窄屏抽屉）",

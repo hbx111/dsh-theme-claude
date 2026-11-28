@@ -1,5 +1,5 @@
 /**
- * Browser client entry for dsh-theme-claude v2.0.
+ * Browser client entry for dsh-theme-claude v2.1.
  *
  * Bundled by scripts/build-client.mjs into client.js using DSH's
  * window.__ModuleLoader__.load({ id: "dsh-theme-claude", factory }) contract.
@@ -167,7 +167,7 @@ export function apply(ctx, runtimeConfig = {}) {
   }
 
   const api = {
-    version: '2.0.0',
+    version: '2.1.0',
     getConfig: () => ({ ...activeConfig }),
     setOptions: (patch) => {
       activeConfig = normalizeConfig({ ...activeConfig, ...(patch || {}) })

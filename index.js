@@ -22,11 +22,11 @@ function escapeHtmlAttr(value) {
 
 function buildBootGuardCss() {
   return [
-    ':root{--dsh-boot-bg:#FAF9F5}',
-    'body{background-color:#FAF9F5;--dsh-boot-bg:#FAF9F5}',
-    'body[data-ds-dark-theme]{background-color:#191918;--dsh-boot-bg:#191918}',
+    ':root{--dsh-boot-bg:#FCFCFB}',
+    'body{background-color:#FCFCFB;--dsh-boot-bg:#FCFCFB}',
+    'body[data-ds-dark-theme]{background-color:#242320;--dsh-boot-bg:#242320}',
     '@media(prefers-color-scheme:dark){',
-    'html[data-ds-theme-source="system"] body{background-color:#191918;--dsh-boot-bg:#191918}',
+    'html[data-ds-theme-source="system"] body{background-color:#242320;--dsh-boot-bg:#242320}',
     '}',
   ].join('')
 }

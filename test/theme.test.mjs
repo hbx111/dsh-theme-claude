@@ -54,7 +54,7 @@ test('DSH compatibility gate: satisfies latest release (0.2.2-rc.5) and alpha (0
 test('Manifest, bundle patch, locales, and icon integrity', () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(rootDir, 'package.json'), 'utf8'))
   assert.equal(pkg.name, 'dsh-theme-claude')
-  assert.equal(pkg.version, '2.0.0')
+  assert.equal(pkg.version, '2.1.0')
   assert.equal(pkg.exports['.'], './index.js')
   assert.equal(pkg.exports['./client'], './client.js')
   assert.equal(pkg.dsh.bundle.patch, './cordis.patch.yml')
@@ -134,8 +134,8 @@ test('Host plugin index-inject contract and Volatile config unwrapping', () => {
   assert.ok(table[0].html.includes('dsh-theme-claude-config'))
   assert.ok(table[0].html.includes('claudeLayout'))
   assert.equal(table[1].kind, 'style')
-  assert.ok(table[1].text.includes('--dsh-boot-bg:#FAF9F5'))
-  assert.ok(table[1].text.includes('#191918'))
+  assert.ok(table[1].text.includes('--dsh-boot-bg:#FCFCFB'))
+  assert.ok(table[1].text.includes('#242320'))
 
   const disabledHandlers = new Map()
   applyHost({ on: (ev, fn) => disabledHandlers.set(ev, fn) }, { enabled: false })
@@ -266,7 +266,7 @@ test('Client bundle ModuleLoader, ThemeRuntime integration, live toggles, and fu
   assert.equal(dom.documentElement.getAttribute('data-dsh-claude-scheme'), 'light')
   assert.equal(overrideCallCount, 1)
   assert.ok(dom.head.children.some(c => c.dataset?.plugin === 'dsh-theme-claude'))
-  assert.equal(windowObj.__DSH_CLAUDE_THEME__.version, '2.0.0')
+  assert.equal(windowObj.__DSH_CLAUDE_THEME__.version, '2.1.0')
 
   activeScheme = 'dark'
   for (const listener of themeListeners) listener({ active: { colorScheme: 'dark' } })
@@ -374,14 +374,17 @@ test('Real Cordis 4 activation: reaches ACTIVE without theme service and hooks w
   }
 })
 
-test('Structural Claude Desktop & iOS 26 Portrait Mobile CSS contract', () => {
+test('Absolutely + Claude Warm & Portrait Mobile CSS contract', () => {
   const css = buildClaudeStylesheet(DEFAULT_CONFIG)
 
   // Must NEVER break .dshm-shell or .frame grid geometry
   assert.doesNotMatch(css, /\.dshm-shell[^{]*\{[^}]*(display\s*:|grid-template|height\s*:)/)
   assert.doesNotMatch(css, /\.frame[^{]*\{[^}]*(display\s*:|grid-template|height\s*:)/)
 
-  // Must include v2.0 structural Claude selectors & portrait mobile rules
+  // Must preserve right-aligned user bubbles (never force flex-start left-alignment)
+  assert.equal(css.includes('align-items: flex-start !important'), false)
+
+  // Must include v2.1 Absolutely + Claude Warm selectors, wax-seal composer & portrait mobile rules
   for (const snippet of [
     'Anthropic Serif Web',
     'Anthropic Mono Web',
@@ -389,11 +392,13 @@ test('Structural Claude Desktop & iOS 26 Portrait Mobile CSS contract', () => {
     '[data-slot="sidebar.brand.mark"]',
     '[data-chat-group-part="response"]',
     '[data-message-bubble]',
-    'align-items: flex-start !important',
+    '#DFAC98',
+    '#A64229',
+    '#6E4436',
     '[data-conversation-tabs] [role="tab"][aria-selected="true"]',
     '[data-variant="think"]',
     'button[aria-busy]',
-    'border-radius: 10px !important',
+    'border-radius: 9999px !important',
     '.dshm-drawer',
     '.dshm-details',
     '.dshm-panelNav',
